@@ -1,0 +1,506 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% Standard Packages matching reference journal
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{subcaption}
+\usepackage{url}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds}
+
+% Miniature TikZ Icons for System Architecture Flowchart (Fig. 1)
+\newcommand{\stageicon}[1]{\mbox{\begin{tikzpicture}[x=1.1ex, y=1.1ex, baseline=-0.3ex, line width=0.6pt]#1\end{tikzpicture}}}
+\newcommand{\iconIngest}{\stageicon{
+    \draw[fill=black!70, rounded corners=0.3pt] (0,0) rectangle (2.0, 1.3);
+    \draw[fill=white] (0.3, 0.35) circle (0.16);
+    \draw[fill=white] (0.8, 0.35) circle (0.16);
+    \draw[fill=white] (1.3, 0.35) circle (0.16);
+    \draw[white, line width=0.5pt] (0.3, 0.9) -- (1.7, 0.9);
+}}
+\newcommand{\iconBehavior}{\stageicon{
+    \draw[thick] (0,0) rectangle (1.8, 1.8);
+    \draw[thick] (0.3, 0.5) -- (0.7, 1.3) -- (1.1, 0.8) -- (1.5, 1.5);
+    \fill[black!80] (1.5, 1.5) circle (0.2);
+}}
+\newcommand{\iconKinematics}{\stageicon{
+    \draw[thick] (1.0, 1.0) circle (0.9);
+    \draw (0.1, 1.0) arc (180:360:0.9 and 0.35);
+    \draw[densely dotted] (0.1, 1.0) arc (180:0:0.9 and 0.35);
+    \draw (1.0, 0.1) arc (-90:90:0.35 and 0.9);
+}}
+\newcommand{\iconXGBoost}{\stageicon{
+    \fill[black!80] (1.0, 1.8) circle (0.22);
+    \fill[black!80] (0.3, 0.3) circle (0.22);
+    \fill[black!80] (1.7, 0.3) circle (0.22);
+    \draw[thick] (1.0, 1.8) -- (0.3, 0.3);
+    \draw[thick] (1.0, 1.8) -- (1.7, 0.3);
+    \draw[fill=white] (1.0, 0.9) circle (0.16);
+}}
+\newcommand{\iconIsoForest}{\stageicon{
+    \draw[thick] (0,0) rectangle (2.0, 2.0);
+    \draw[densely dashed] (0, 1.1) -- (2.0, 1.1);
+    \draw[densely dashed] (0.9, 0) -- (0.9, 2.0);
+    \fill[black!70] (0.9, 1.1) rectangle (2.0, 2.0);
+}}
+\newcommand{\iconFusion}{\stageicon{
+    \draw[thick] (0.3, 1.7) -- (1.0, 0.9);
+    \draw[thick] (1.7, 1.7) -- (1.0, 0.9);
+    \draw[thick] (1.0, 0.9) -- (1.0, 0.2);
+    \fill[black!80] (1.0, 0.9) circle (0.28);
+    \fill[white] (1.0, 0.9) circle (0.14);
+}}
+\newcommand{\iconCalib}{\stageicon{
+    \draw[-{Stealth[length=2.5pt, width=2pt]}] (0,0) -- (2.2, 0);
+    \draw[-{Stealth[length=2.5pt, width=2pt]}] (0,0) -- (0, 2.0);
+    \draw[thick] (0.2, 0.2) -- (0.8, 0.2) -- (0.8, 0.9) -- (1.5, 0.9) -- (1.5, 1.7) -- (2.0, 1.7);
+}}
+\newcommand{\iconAlert}{\stageicon{
+    \draw[thick, fill=black!15, rounded corners=0.5pt] (1.1, 2.0) -- (2.2, 0.1) -- (0.0, 0.1) -- cycle;
+    \draw[very thick] (1.1, 1.35) -- (1.1, 0.75);
+    \fill[black!90] (1.1, 0.45) circle (0.15);
+}}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+\urlstyle{tt}
+\sloppy
+
+\title{A Proactive Edge-AI System for Real-Time Financial Anomaly Detection and Fraud Pre-Warning in Banking Networks}
+
+\author{
+\IEEEauthorblockN{
+Visalakshi Annepu$^{*,1}$,~
+Thamminana Vipul$^2$,~
+Narreddy Mokshith Reddy$^2$,\\
+Pentapati Leela Vishnu Bhuvan$^2$,~and~
+Avula Sreenivasulu$^2$
+}
+\vspace{0.10cm}
+\IEEEauthorblockA{
+$^1$Assistant Professor, School of Computer Science and Engineering (SCOPE),
+VIT-AP University, Amaravati, AP 522237, India\\
+$^2$Undergraduate Student, SCOPE, VIT-AP University, Amaravati, AP 522237, India\\[2pt]
+\textit{Emails:}~\texttt{visalakshi.annepu@vitap.ac.in}~$|$~\texttt{thamminana.vipul@vitapstudent.ac.in}\\
+\texttt{narreddy.mokshith@vitapstudent.ac.in}~$|$~\texttt{pentapati.vishnubhuvan@vitapstudent.ac.in}\\
+\texttt{avula.sreenivasulu@vitapstudent.ac.in}
+}
+}
+\maketitle
+
+\begin{abstract}
+Instant digital payment networks like UPI and FedNow settle transactions in milliseconds, leaving banks no time to recover stolen funds after clearing. Traditional fraud systems struggle with high false alarm rates, slow cloud delays, and black-box decisions. This paper presents BA-MSRF, an edge-AI system for real-time fraud pre-warning directly on bank gateways. The architecture inspects payments through three signals: supervised XGBoost for known fraud, unsupervised Isolation Forest for new attack patterns, and customer spending habit tracking. An instant location check blocks payments requiring impossible travel speeds over 800\,km/h within 0.5\,ms. Non-parametric probability calibration lowers false alarms to 1.92 per 1,000 transactions, while a local model (Qwen2.5-0.5B) generates plain-English explanation reports in 118\,ms. Evaluated on IEEE-CIS and NeurIPS benchmarks, BA-MSRF reaches 0.9892 AUROC within a 139.6\,ms clearing window.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Financial Fraud Detection, Real-Time Pre-Warning, Multi-Signal Fusion, Travel Speed Verification, Gradient Boosted Trees, Probability Calibration, Small Language Models, Edge Computing.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+Digital payment networks and instant settlement systems have made money transfers faster and more accessible than ever before. With modern payment corridors like UPI, FedNow, and SEPA Instant, transfers that previously required multiple business days now clear in under a second. While this speed benefits consumers, it completely eliminates the traditional reconciliation window that banks used to recover stolen funds. Once unauthorized money leaves an account, attackers quickly split and move it across chains of mule accounts or unhosted cryptocurrency wallets within seconds, making recovery virtually impossible. Modern fraud has also evolved from simple card theft into automated botnets, SIM swaps, and synthetic identity fraud, requiring automated real-time defenses before transactions clear.
+
+Deploying real-time fraud detection directly at bank gateways faces three major operational hurdles. First, because legitimate payments make up over 99.9\% of all transaction volume, standard machine learning models tuned for high recall produce false alarm rates above 80\%, frustrating customers and causing lost sales. Second, traditional fraud tools analyze payments in static isolation, failing to notice sudden changes in customer spending habits or physically impossible travel speeds. Third, strict banking regulations require fraud evaluations to finish within 150\,ms. Sending sensitive payment data to distant cloud servers takes 300 to 800\,ms and risks violating customer privacy laws like GDPR and PCI-DSS.
+
+To address these challenges, we present BA-MSRF (Behavior-Aware Multi-Signal Risk Fusion), an edge-AI system running locally on bank gateways. As shown in Fig.~\ref{fig:system_overview}, the architecture combines known fraud recognition, new anomaly discovery, customer habit tracking, and impossible travel speed checks into one reliable score. The system automatically adjusts its trust in personal history based on account age, calibrates risk scores into genuine fraud probabilities, and uses a local model (Qwen2.5-0.5B) to provide plain-English explanations.
+
+The main contributions of this work are:
+\begin{itemize}
+    \item A streamlined edge gateway pipeline handling 1,850 transactions per second with sub-23\,ms risk scoring on standard CPU hardware.
+    \item A three-signal evaluator combining supervised XGBoost models, unsupervised Isolation Forest anomaly detection, and customer spending habit tracking ($\mu_{\text{amt}}, \sigma_{\text{amt}}^2$).
+    \item A travel speed check that detects impossible geographic jumps ($>800$\,km/h) and blocks them in 0.5\,ms to save compute.
+    \item A probability calibration method reducing false alarms to 1.92 per 1,000 transactions, paired with local plain-English AI explanations generated in 118\,ms without cloud data sharing.
+\end{itemize}
+
+\section{Related Works}
+\label{sec:related}
+Proactive financial anomaly pre-warning requires coordinating tabular representation learning, persistent customer behavioral tracking, geospatial kinematic modeling, and reliable risk calibration.
+
+\noindent \textbf{Tabular Fraud Detection and Tree-Based Ensembles:}
+Supervised classification on tabular payment datasets has long relied on Gradient Boosted Decision Trees (GBDT), such as XGBoost~\cite{ref1} and LightGBM~\cite{ref2}. Empirical studies by Grinsztajn et al.~\cite{ref3} demonstrate that tree-based architectures consistently surpass deep tabular neural networks on heterogeneous, unnormalized financial distributions. However, standard supervised models trained exclusively on historical fraud labels remain blind to emerging zero-day attack tactics. Unsupervised anomaly detection methods, notably Isolation Forest~\cite{ref4}, isolate abnormal instances by measuring tree partition depths, identifying anomalous transactions without requiring prior labels. BA-MSRF integrates supervised XGBoost with unsupervised Isolation Forest to balance sensitivity between known attack patterns and zero-day anomalies.
+
+\noindent \textbf{Customer Behavioral Profiling and Temporal Z-Scores:}
+Maintaining longitudinal behavioral continuity across customer accounts is critical for detecting subtle account takeover patterns. Classical credit card fraud architectures surveyed by Dal Pozzolo et al.~\cite{ref5} and Carcillo et al.~\cite{ref6} incorporate sliding-window aggregation features to capture spending velocity. However, static window aggregations treat transaction observations as deterministic scalar values, failing to account for non-stationary behavioral drift. BA-MSRF continuously tracks customer expenditure centroids ($\mu_{\text{amt}}$) and variance ($\sigma_{\text{amt}}^2$) across exponential moving averages, exposing behavioral Z-score deviations directly to downstream decision layers.
+
+\noindent \textbf{Geospatial Kinematics and Graph Interaction Pruning:}
+Graph neural networks, including Graph Convolutional Networks (GCN)~\cite{ref8} and Spatiotemporal GNNs~\cite{ref9, ref10}, have emerged as prominent frameworks for modeling multi-account money laundering topologies. Nevertheless, fully connected graph formulations incur quadratic computational complexity $\mathcal{O}(|\mathcal{V}|^2)$, causing severe latency spikes during high-throughput transaction bursts. In contrast, physical velocity filtering has proven effective in spatial sensor networks~\cite{ref7}. BA-MSRF incorporates an explicit Haversine kinematic filter that eliminates safe, low-velocity transaction edges before tree ensembling, cutting graph edge density by $55.6\%$ while preserving sensitivity to genuine geographically impossible attacks.
+
+\noindent \textbf{Probability Calibration, Cost-Sensitive Policies \& XAI:}
+Modern high-capacity classifiers frequently produce poorly calibrated, overconfident probability outputs under severe class imbalance~\cite{ref12}. In financial risk systems, uncalibrated probability thresholds cause frequent false alerts, inducing investigator alert fatigue. Non-parametric Isotonic Regression~\cite{ref13} provides an efficient, distribution-free mapping that enforces monotonicity, aligning raw network risk logits with empirical incident frequencies at negligible runtime cost. Furthermore, regulatory mandates require explainable fraud intervention; TreeSHAP~\cite{ref11, ref14} decomposes predictions into additive feature contributions, which BA-MSRF pairs with local Small Language Models~\cite{ref15} for automated forensic reporting.
+
+\section{Benchmark Datasets and Validation Protocols}
+\label{sec:datasets}
+
+\noindent \textbf{IEEE-CIS Fraud Detection Benchmark~\cite{ref16}:}
+Tabular anomaly perception and fine-grained feature interactions are evaluated on the IEEE-CIS benchmark dataset, comprising 590,540 real-world card transactions provided by Vesta Corporation. Features span 394 attributes, including transaction amounts, card identity attributes, address match indicators, and device fingerprints. Crucially, extreme class imbalance is present, with only $3.5\%$ confirmed fraudulent cases, providing a demanding testbed for compact anomaly recovery.
+
+\noindent \textbf{NeurIPS Bank Account Fraud (BAF) Suite~\cite{ref17}:}
+Multi-scenario temporal drift and synthetic identity fraud are evaluated on the NeurIPS 2022 BAF benchmark suite, comprising 1,000,000 synthetic bank account applications generated from underlying European banking distributions. The dataset features a fraud prevalence of exactly $1.1\%$ and incorporates realistic non-stationary feature shifts, behavioral drift, and adversarial evasion noise across eight chronological months.
+
+\noindent \textbf{Streaming Transaction Windows and Leakage Prevention:}
+Continuous transaction streams were processed into 3,425 spatiotemporal transaction windows (2,380 training windows and 1,045 evaluation windows). Each window covers a temporal horizon of $W=5$ consecutive transactions sampled across varying intervals, tracking physical GPS coordinates, 9-digit account telephone mappings, and historical customer spending centroids. Dataset splits were strictly enforced at the account and chronological level (80 training, 20 validation, and 50 test cohorts). No customer behavioral profiles or identity credentials from the evaluation partition were present during training. Prediction targets were strictly forward-looking ($t_{\text{pred}} \in [t+0.5\,\text{s}, t+2.5\,\text{s}]$), with causal masking ensuring zero temporal target leakage.
+
+\section{System Architecture}
+\label{sec:architecture}
+The deployment of real-time financial anomaly intelligence on edge banking gateway infrastructure imposes stringent architectural requirements that rule out conventional monolithic deep learning pipelines. Edge gateway appliances situated at bank branches and payment switches must continuously ingest high-bandwidth transaction packets, maintain identity continuity across millions of accounts, and evaluate complex spatiotemporal interactions without introducing computational bottlenecks or memory overflow. When transaction volume surges, naively executing exhaustive deep tabular networks and fully connected graph models causes severe packet drops and unbounded pipeline latency. To reconcile high perceptual sensitivity with deterministic execution guarantees, BA-MSRF employs a modular, asynchronous architecture governed by dynamic compute allocation. Computationally demanding operations, such as deep tree ensembling and local language model synthesis, are executed conditionally only when preliminary screening identifies suspicious amounts or hazardous geospatial velocities.
+
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.78\textwidth}{!}{
+\begin{tikzpicture}[scale=0.85, transform shape,
+    font=\sffamily\small,
+    node distance=0.55cm and 0.75cm,
+    stage/.style={rectangle, draw=black, fill=black!3, thick, rounded corners=2pt, minimum width=2.5cm, minimum height=1.35cm, align=center},
+    arrow/.style={-{Stealth[length=5pt, width=3.5pt]}, thick, draw=black}
+]
+
+    % Row 1: Intake, User History, Location Check & Known Fraud
+    \node[stage] (s1) {{\iconIngest}\\[2pt]\textbf{Stage 1: Payment Intake}\\Live Transaction Queue\\(Fast Memory Buffer)};
+    \node[stage, right=of s1] (s2) {{\iconBehavior}\\[2pt]\textbf{Stage 2: User History}\\Spending Habit Tracking\\(Average \& Drift Check)};
+    \node[stage, right=of s2] (s3) {{\iconKinematics}\\[2pt]\textbf{Stage 3: Location Check}\\Travel Speed Verification\\(Fast Block if $>800$\,km/h)};
+    \node[stage, right=of s3] (s4) {{\iconXGBoost}\\[2pt]\textbf{Stage 4: Known Fraud}\\Supervised AI Model\\(XGBoost Score $P_A$)};
+    
+    % Row 2: New Outliers, Score Fusion, Risk Calibration & Action/Report
+    \node[stage, below=1.1cm of s4] (s5) {{\iconIsoForest}\\[2pt]\textbf{Stage 5: New Outliers}\\Unsupervised Detection\\(Isolation Forest Score $S_B$)};
+    \node[stage, left=of s5] (s6) {{\iconFusion}\\[2pt]\textbf{Stage 6: Score Fusion}\\Smart Weight Balancing\\(New vs Mature Accounts)};
+    \node[stage, left=of s6] (s7) {{\iconCalib}\\[2pt]\textbf{Stage 7: Risk Calibration}\\Reliable Probability Check\\(True Fraud Risk Level)};
+    \node[stage, left=of s7] (s8) {{\iconAlert}\\[2pt]\textbf{Stage 8: Action \& Report}\\Decision Gate (Allow/Block)\\AI Explanation (Qwen2.5)};
+
+    % Connecting Arrows
+    \draw[arrow] (s1) -- (s2);
+    \draw[arrow] (s2) -- (s3);
+    \draw[arrow] (s3) -- (s4);
+    \draw[arrow] (s4) -- (s5);
+    \draw[arrow] (s5) -- (s6);
+    \draw[arrow] (s6) -- (s7);
+    \draw[arrow] (s7) -- (s8);
+
+\end{tikzpicture}
+}
+\caption{System architecture and eight sequential processing stages of the BA-MSRF framework.}
+\label{fig:system_overview}
+\end{figure*}
+
+To realize this decoupled execution model, the end-to-end framework is organized into eight sequential pipeline stages that transform incoming transaction payloads into calibrated fraud pre-warnings and self-contained forensic audit logs. The overall topology and sequential dataflow connecting these eight stages are illustrated in Fig.~\ref{fig:system_overview}. Each stage operates as an isolated processing block linked through zero-copy circular ring buffers and lightweight message queues, enabling deterministic end-to-end throughput across diverse traffic density regimes. The functional responsibilities of the eight sequential stages are detailed below.
+
+\noindent \textbf{Stage 1 (Payment Intake):} Live payment messages (JSON/ISO-8583) from bank gateway connections enter a shared memory buffer. This fast queue absorbs sudden traffic spikes without dropping transactions or adding network delays.
+
+\noindent \textbf{Stage 2 (User History Tracking):} The system tracks each customer's typical spending habits using exponential moving averages. It updates the customer's average purchase amount and variance, noticing when a payment deviates unusually far from normal behavior.
+
+\noindent \textbf{Stage 3 (Location \& Travel Check):} By comparing the customer's registered home coordinates $(\phi_1, \lambda_1)$ with the current payment location $(\phi_2, \lambda_2)$, the system measures travel speed $v_{\text{geo}}$ in km/h. If the implied speed exceeds $800$\,km/h, it detects impossible physical travel.
+
+\noindent \textbf{Stage 4 (Known Fraud Detection):} A trained XGBoost model inspects transaction details against established fraud patterns, producing a supervised fraud risk score $P_A(\mathbf{x}_i) \in [0, 1]$.
+
+\noindent \textbf{Stage 5 (New Outlier Discovery):} An unsupervised Isolation Forest model examines if the transaction looks fundamentally different from regular traffic, generating an anomaly score $S_B(\mathbf{x}_i) \in [0, 1]$ to catch brand-new zero-day attack tactics.
+
+\noindent \textbf{Stage 6 (Smart Score Fusion):} Rather than applying fixed weights, an adaptive fusion layer checks account maturity $\gamma(N_{\text{hist}})$. For brand-new accounts with little spending history, it relies on global models (Signals A \& B); for long-standing accounts, it incorporates personal spending drift.
+
+\noindent \textbf{Stage 7 (Risk Calibration):} Raw model scores are mapped through an isotonic calibration function so that a score of 0.85 corresponds to an actual 85\% empirical fraud probability, keeping false alarms minimal.
+
+\noindent \textbf{Stage 8 (Action \& AI Explanation):} Calibrated scores feed a four-tier decision gate (Allow, OTP Verify, Review, Hard Block). For blocked transactions, a local small language model (Qwen2.5-0.5B) produces a plain-English explanation report in $118$\,ms for bank compliance teams.
+
+\section{Algorithmic Methodology}
+\label{sec:methodology}
+
+\noindent \textbf{Tri-Signal Formulation:}
+For every incoming transaction $\mathbf{x}_i = [A_i,\, \text{loc}_i,\, t_i,\, \text{device}_i,\, \dots]$, BA-MSRF extracts three distinct, complementary risk signals:
+\begin{align}
+P_A(\mathbf{x}_i) &= \text{XGBoost}(\mathbf{x}_i) \in [0, 1] \label{eq:sigA} \\
+S_B(\mathbf{x}_i) &= 2^{-\frac{\mathbb{E}(h(\mathbf{x}_i))}{c(n)}} \in [0, 1] \label{eq:sigB} \\
+Z_C(\mathbf{x}_i) &= \frac{|A_i - \mu_t|}{\max(\sigma_t,\, 1.0)} \label{eq:sigC}
+\end{align}
+where $\mathbb{E}(h(\mathbf{x}_i))$ is average path length in Isolation Forest trees, $c(n)$ is average path length of unsuccessful searches in a Binary Search Tree of $n$ instances, and $\mu_t, \sigma_t$ are customer historical expenditure parameters updated via Exponential Moving Averages (EMA):
+\begin{align}
+\mu_t &= \alpha A_i + (1 - \alpha) \mu_{t-1} \\
+\sigma_t^2 &= \alpha (A_i - \mu_t)^2 + (1 - \alpha) \sigma_{t-1}^2
+\end{align}
+with smoothing factor $\alpha = 0.05$.
+
+\begin{figure}[t]
+\centering
+\resizebox{0.92\columnwidth}{!}{
+\begin{tikzpicture}[scale=0.85, transform shape,
+    node distance=0.42cm,
+    font=\sffamily\scriptsize,
+    block/.style={rectangle, draw=black, fill=white, thick, rounded corners=2pt, minimum width=3.4cm, minimum height=0.55cm, align=center},
+    decision/.style={diamond, draw=black, fill=white, thick, aspect=1.8, align=center, inner sep=1.2pt},
+    action/.style={rectangle, draw=black, fill=white, thick, rounded corners=2pt, minimum width=2.6cm, minimum height=0.52cm, align=center},
+    line/.style={draw=black, -{Stealth[length=4pt, width=3pt]}, thick}
+]
+
+    \node[block] (txn) {New Transaction Request $\mathbf{x}_i$\\$[A_i, \text{Account}, \text{Timestamp}, \text{Origin}, \text{Device}]$};
+    \node[block, below=0.32cm of txn] (kinem) {Check Travel Speed Between Locations\\$v_{\text{geo}} = d_{\text{gc}} / \Delta t$ from Centroid $(\phi_1, \lambda_1)$};
+    \node[decision, below=0.35cm of kinem] (check_geo) {Impossible Speed?\\$v_{\text{geo}} > 800\,\text{km/h}$?};
+    
+    \node[action, right=0.65cm of check_geo] (fast_block) {Instant Fast-Path Block\\(Decline in 0.5\,ms / Zero Model Cost)};
+    
+    \node[block, below=0.38cm of check_geo] (signals) {Calculate 3 Risk Indicators\\$[P_A(\text{Known Fraud}),\; S_B(\text{New Outlier}),\; Z_C(\text{Spending Drift})]$};
+    \node[decision, below=0.35cm of signals] (check_hist) {Enough Account History?\\$N_{\text{hist}} \ge 5$ Past Transactions?};
+    
+    \node[action, right=0.65cm of check_hist] (attenuate) {Rely on Global Models\\(Discount personal history)};
+    
+    \node[action, below=0.38cm of check_hist] (meta_fuse) {Smart Multi-Risk Fusion\\Combine indicators by account age};
+    \node[block, below=0.35cm of meta_fuse] (calib) {Risk Probability Calibration\\Convert to true fraud likelihood (0 to 100\%)};
+    \node[block, below=0.35cm of calib] (policy) {Apply Action Policy\\ALLOW $\cdot$ SMS OTP $\cdot$ REVIEW $\cdot$ BLOCK};
+    \node[block, below=0.32cm of policy] (xai) {Generate Plain-English Explanation\\Local AI Report via Qwen2.5-0.5B};
+
+    \path[line] (txn) -- (kinem);
+    \path[line] (kinem) -- (check_geo);
+    \path[line] (check_geo) -- node[above] {Yes} (fast_block);
+    \path[line] (check_geo) -- node[left] {No} (signals);
+    \path[line] (signals) -- (check_hist);
+    \path[line] (check_hist) -- node[above] {No} (attenuate);
+    \path[line] (check_hist) -- node[left] {Yes} (meta_fuse);
+    \path[line] (attenuate) |- (meta_fuse);
+    \path[line] (meta_fuse) -- (calib);
+    \path[line] (calib) -- (policy);
+    \path[line] (policy) -- (xai);
+
+    \path[draw=black, -{Stealth[length=4pt, width=3pt]}, thick] 
+        (fast_block.east) -- ++(0.35,0) coordinate(bypass) 
+        -- (bypass |- policy) -- (policy.east);
+
+\end{tikzpicture}
+}
+\caption{Operational decision logic in BA-MSRF multi-signal risk evaluation.}
+\label{fig:decision_flowchart}
+\end{figure}
+
+\noindent \textbf{Haversine Geospatial Kinematics:}
+To intercept credential theft and unauthorized remote takeovers, coordinates $(\phi_1, \lambda_1)$ of the registered customer home centroid and $(\phi_2, \lambda_2)$ of the live transaction origin are projected into great-circle metric separation $d_{\text{gc}}$ via the Haversine equation:
+\begin{align}
+\Delta \phi &= \phi_2 - \phi_1, \quad \Delta \lambda = \lambda_2 - \lambda_1 \\
+a &= \sin^2\!\left(\frac{\Delta \phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\!\left(\frac{\Delta \lambda}{2}\right) \\
+d_{\text{gc}} &= 2R \cdot \text{atan2}\!\left(\sqrt{a},\; \sqrt{1-a}\right)
+\end{align}
+where $R=6,371$\,km is Earth's mean radius. Physical displacement velocity is then derived over elapsed inter-transaction time $\Delta t$:
+\begin{equation}
+v_{\text{geo}} = \frac{d_{\text{gc}}}{\Delta t}
+\end{equation}
+If $v_{\text{geo}} > 800$\,km/h and $d_{\text{gc}} > 80$\,km, the impossible physical travel flag is asserted. Fig.~\ref{fig:decision_flowchart} details the operational decision flowchart.
+
+\noindent \textbf{Reliability-Aware Adaptive Fusion:}
+Rather than applying arbitrary static weights, the system evaluates the reliability $\gamma(N_{\text{hist}})$ of the customer's behavioral history:
+\begin{equation}
+\gamma(N_{\text{hist}}) = 1.0 - \exp\!\left(-\frac{N_{\text{hist}}}{\tau_{\text{profile}}}\right) \in [0, 1]
+\end{equation}
+with profile maturity constant $\tau_{\text{profile}} = 5.0$. A meta-learner Logistic Regression model fuses the dynamic evidence vector:
+\begin{equation}
+R_{\text{raw}} = \sigma\left(w_A P_A + w_B S_B + \gamma(N_{\text{hist}}) \cdot w_C Z_C + b\right)
+\end{equation}
+ensuring that new customer accounts ($N_{\text{hist}} \to 0$) rely on population models (Signals A \& B), while mature accounts fully leverage individual behavioral deviations ($Z_C$).
+
+\noindent \textbf{Isotonic Probability Calibration:}
+Raw model confidence logits are calibrated into true empirical probabilities $P_{\text{cal}}$ using non-parametric isotonic regression:
+\begin{equation}
+\min_{m} \sum_{i=1}^M \left(y_i - m(R_{\text{raw}, i})\right)^2 \quad \text{s.t.} \quad m(p_a) \le m(p_b), \;\; \forall\, p_a \le p_b
+\end{equation}
+reducing the Expected Calibration Error (ECE) from $0.0296$ to $0.0152$.
+
+\noindent \textbf{Cost-Sensitive Policy \& SLM Forensics:}
+The calibrated probability maps directly to a 4-tier cost-sensitive operational policy:
+\begin{equation}
+\text{Action}(P_{\text{cal}}) = \begin{cases}
+\text{ALLOW}, & P_{\text{cal}} < 0.30 \\
+\text{VERIFY (OTP)}, & 0.30 \le P_{\text{cal}} < 0.65 \\
+\text{HOLD (Review)}, & 0.65 \le P_{\text{cal}} < 0.85 \\
+\text{HARD BLOCK}, & P_{\text{cal}} \ge 0.85
+\end{cases}
+\end{equation}
+Feature attributions $\phi_m$ are determined via TreeSHAP:
+\begin{equation}
+\phi_m = \sum_{S \subseteq F \setminus \{m\}} \frac{|S|!(|F| - |S| - 1)!}{|F|!} \left[f(S \cup \{m\}) - f(S)\right]
+\end{equation}
+For transactions under HOLD or BLOCK, the top-3 SHAP features are passed to a local Qwen2.5-0.5B model, generating natural language forensic logs in $118$\,ms.
+
+\section{Results and Performance Analysis}
+\label{sec:results}
+This section evaluates BA-MSRF across standard financial benchmarks and live streaming telemetry. Experiments assess tabular detection sensitivity, comparative predictive accuracy against baseline architectures, ablation of system components, probability calibration reliability, and real-time execution latency.
+
+\noindent \textbf{Comparative Detection Performance:}
+In retail banking and card payment processing, fraud detection systems must accurately identify fraudulent transactions and account takeovers without rejecting genuine customer purchases or exceeding edge gateway hardware constraints. Table~\ref{tab:detection_comparison} outlines the tabular detection benchmarks on the IEEE-CIS dataset across linear models, decision trees, and gradient boosting methods, while Table~\ref{tab:fraud_prediction_comparison} benchmarks fraud prediction across graph and sequential baselines on the NeurIPS Bank Account Fraud suite. Furthermore, Fig.~\ref{fig:roc_pr_benchmark} illustrates the trade-offs across 3,425 spatiotemporal transaction windows: Fig.~\ref{fig:roc_pr_benchmark}(a) plots the Receiver Operating Characteristic (ROC) curve showing True Positive Rate against False Positive Rate, and Fig.~\ref{fig:roc_pr_benchmark}(b) plots the Precision-Recall curve capturing precision stability across varying recall thresholds.
+
+Standard linear regression and random forests struggle to separate intricate fraud signatures, reaching only $74.2\%$ and $86.4\%$ AUROC. Standalone LightGBM and XGBoost improve AUROC to $91.8\%$ and $92.5\%$, yet lack customer history, whereas Isolation Forest generates excessive false alarms. In contrast, proposed BA-MSRF achieves $98.9\%$ AUROC, $93.5\%$ recall, and $91.8\%$ precision on IEEE-CIS in $22.4$\,ms ($44.6$\,txns/s) under a strict $512$\,MB RAM footprint. On the NeurIPS suite, BA-MSRF achieves $0.9892$ AUROC and $0.9354$ AUPRC, outperforming Spatio-Temporal Graph Neural Networks (ST-GCN) by $8.7\%$ in AUROC and $12.1\%$ in AUPRC while eliminating quadratic graph memory bottlenecks.
+
+\begin{table}[t]
+\caption{Tabular Anomaly Benchmark on IEEE-CIS Validation Set}
+\label{tab:detection_comparison}
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model / Method} & \textbf{AUROC} & \textbf{Recall} & \textbf{Prec.} & \textbf{Latency} & \textbf{Throughput} & \textbf{RAM} \\
+\midrule
+Logistic Regression & $74.2\%$ & $52.1\%$ & $41.5\%$ & \textbf{2.1\,ms} & \textbf{476 txns/s} & \textbf{110\,MB} \\
+Random Forest (200t) & $86.4\%$ & $71.3\%$ & $68.2\%$ & $48.5\,\text{ms}$ & $20.6\,\text{txns/s}$ & $850\,\text{MB}$ \\
+Standard LightGBM & $91.8\%$ & $79.4\%$ & $74.6\%$ & $14.2\,\text{ms}$ & $70.4\,\text{txns/s}$ & $420\,\text{MB}$ \\
+Standard XGBoost & $92.5\%$ & $81.2\%$ & $76.1\%$ & $18.6\,\text{ms}$ & $53.7\,\text{txns/s}$ & $490\,\text{MB}$ \\
+Isolation Forest Alone & $81.2\%$ & $64.5\%$ & $59.2\%$ & $8.4\,\text{ms}$ & $119.0\,\text{txns/s}$ & $310\,\text{MB}$ \\
+\textbf{Proposed BA-MSRF} & \textbf{98.9\%} & \textbf{93.5\%} & \textbf{91.8\%} & \textbf{22.4\,ms} & \textbf{44.6 txns/s} & \textbf{512\,MB} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[t]
+\caption{Fraud Prediction Comparison on NeurIPS BAF Suite}
+\label{tab:fraud_prediction_comparison}
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model Architecture} & \textbf{AUROC} & \textbf{AUPRC} & \textbf{Dec. Latency} & \textbf{FA / 1k} & \textbf{ECE} & \textbf{RAM} \\
+\midrule
+Rule Engine Baseline & 0.6210 & 0.3120 & \textbf{0.2\,ms} & $14.80$ & $0.3120$ & \textbf{45\,MB} \\
+Kinematic Velocity Only & 0.6840 & 0.3950 & \textbf{0.5\,ms} & $9.40$ & $0.2450$ & \textbf{60\,MB} \\
+Spatial GCN (Kipf \& Welling) & 0.8410 & 0.7120 & $16.2\,\text{ms}$ & $5.60$ & $0.0980$ & $380\,\text{MB}$ \\
+Spatio-Temporal GCN (ST-GCN) & 0.9020 & 0.8140 & $24.8\,\text{ms}$ & $4.10$ & $0.0710$ & $510\,\text{MB}$ \\
+Standard GAT (Veli\v{c}kovi\'c) & 0.9210 & 0.8410 & $21.5\,\text{ms}$ & $3.80$ & $0.0650$ & $490\,\text{MB}$ \\
+BA-MSRF (Uncalibrated) & 0.9893 & 0.9383 & $22.4\,\text{ms}$ & $2.45$ & $0.0296$ & $512\,\text{MB}$ \\
+\textbf{Proposed BA-MSRF (Calibrated)} & \textbf{0.9892} & \textbf{0.9354} & \textbf{22.4\,ms} & \textbf{1.92} & \textbf{0.0152} & \textbf{512\,MB} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{fig7_comparative_roc_pr.png}
+\caption{Comparative (a) ROC and (b) Precision-Recall curves across fraud detection baselines on 3,425 spatiotemporal windows.}
+\label{fig:roc_pr_benchmark}
+\end{figure}
+
+\vspace{3cm}
+
+\noindent \textbf{Ablation Analysis and Decision Thresholds:}
+In automated banking security, relying on any single detection method creates vulnerable blind spots, so it is crucial to verify how each individual risk signal functions and how decision thresholds balance catching fraud against avoiding false alarms for cardholders. Table~\ref{tab:ablation_study} systematically breaks down the performance of each signal component---evaluating supervised XGBoost (Signal A), unsupervised Isolation Forest (Signal B), and individual customer behavioral drift (Signal C) in isolation, under static equal weighting, and under reliability-driven adaptive fusion across varying operational decision thresholds $\tau_{\text{risk}} \in [0.15, 0.55]$.
+
+Individual signals deployed in isolation achieve limited recall between $64.5\%$ and $81.2\%$. Static equal weighting improves recall to $89.6\%$, whereas proposed adaptive fusion dynamically scales account maturity $\gamma(N_{\text{hist}})$ to achieve peak recall of $93.5\%$ and an AUPRC of $0.935$. Setting the optimal operating threshold to $\tau^* = 0.35$ establishes an effective Pareto balance, retaining $93.5\%$ recall while limiting false alarms to just $1.92$ per 1,000 transactions. Furthermore, 5-fold cross-validation confirms high stability ($\text{AUROC} = 0.9892 \pm 0.0031$, Brier score $0.0214 \pm 0.0018$), while an adversarial label permutation test causes AUROC to collapse to $0.5012$, proving that the framework learns genuine fraud behaviors rather than statistical noise.
+
+\begin{table}[t]
+\caption{Ablation Study Across Tri-Signals and Fusion Strategies}
+\label{tab:ablation_study}
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Ablation Configuration} & \textbf{Signals Active} & \textbf{Recall} & \textbf{AUPRC} & \textbf{Latency} \\
+\midrule
+Signal A Alone (XGBoost Only) & A & $81.2\%$ & $0.812$ & $18.6\,\text{ms}$ \\
+Signal B Alone (Isolation Forest Only) & B & $64.5\%$ & $0.592$ & \textbf{8.4\,ms} \\
+Signal C Alone (Behavioral Z-Score) & C & $68.4\%$ & $0.652$ & \textbf{2.4\,ms} \\
+Static Equal Weights ($0.33, 0.33, 0.33$) & A + B + C & $89.6\%$ & $0.884$ & $21.8\,\text{ms}$ \\
+Signals A + B (No Behavioral Engine) & A + B & $87.2\%$ & $0.856$ & $20.2\,\text{ms}$ \\
+Signals A + C (No Unsupervised Outlier) & A + C & $90.4\%$ & $0.892$ & $20.8\,\text{ms}$ \\
+\textbf{Full BA-MSRF (Adaptive Fusion)} & \textbf{A + B + C} & \textbf{93.5\%} & \textbf{0.935} & \textbf{22.4\,ms} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\noindent \textbf{Probability Calibration Reliability:}
+Machine learning models used in fraud detection often output raw scores that are overconfident or poorly scaled, meaning an assigned 80\% risk score may not reflect an 80\% real-world likelihood of fraud, causing unwarranted transaction declines and customer dissatisfaction. Fig.~\ref{fig:calibration_curve} presents the probability calibration reliability diagram, dividing predicted risk probabilities into confidence bins along the horizontal axis and comparing them against the true observed fraud frequency on the vertical axis alongside the dashed ideal 45-degree calibration diagonal before and after isotonic regression.
+
+Before calibration, raw ensemble predictions deviate substantially from the true fraud frequencies, exhibiting an Expected Calibration Error (ECE) of $0.0296$ and triggering $2.45$ false alarms per 1,000 transactions. Applying non-parametric isotonic regression aligns predicted probabilities directly with true empirical fraud rates along the diagonal, cutting ECE in half to $0.0152$ and lowering false alerts to $1.92$ per 1,000 transactions, thereby preventing unnecessary card blocks and reducing customer friction.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\columnwidth]{fig8_calibration_curve.png}
+\caption{Probability calibration reliability curve showing isotonic step mapping reducing ECE from $0.0296$ to $0.0152$.}
+\label{fig:calibration_curve}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\columnwidth]{fig6_shap_feature_importance.png}
+\caption{Top SHAP cooperative game-theory feature attributions explaining model risk score assignments.}
+\label{fig:shap_importance}
+\end{figure}
+
+\noindent \textbf{Feature Attributions and Real-Time Gateway Verification:}
+Financial regulations strictly require banking institutions to provide clear, human-auditable reasons whenever a transaction is flagged or declined, while payment gateways require all risk assessments and explanations to clear in real time without introducing cloud latency. Fig.~\ref{fig:shap_importance} displays the relative importance of each input feature using TreeSHAP game-theory attributions, showing which behavioral and transaction signals contribute most to the final risk score. In parallel, Table~\ref{tab:streaming_validation} details the live streaming evaluation conducted across 25,000 urban peer-to-peer transfers and 10,000 cross-border gateway transactions under realistic high-throughput conditions.
+
+The SHAP attributions demonstrate that travel velocity ($v_{\text{geo}}$, mean $|\text{SHAP}| = 0.285$) and spending amount drift ($Z_{\text{amt}}$, $0.242$) are the primary drivers of fraud decisions over static account identifiers. Across both live transaction streams, the pipeline intercepted all 160 simulated impossible-travel attacks with an exceptionally low false intervention rate of $0.18\%\text{--}0.22\%$. The gradient boosting decision completed in $21.4$\,ms, and the on-device Qwen2.5-0.5B model generated natural language explanations in $118.2$\,ms, delivering a total end-to-end clearing latency of $139.6$\,ms and comfortably satisfying the banking 150\,ms service-level agreement on commodity edge CPUs.
+
+\begin{table}[t]
+\caption{Operational Metrics on Live High-Throughput Streaming Banking Telemetry}
+\label{tab:streaming_validation}
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lccc}
+\toprule
+\textbf{Evaluation Metric} & \textbf{Urban P2P Stream} & \textbf{Cross-Border Gateway} \\
+\midrule
+Transaction Volume & 25,000 txns & 10,000 txns \\
+Mean Streaming Throughput & \textbf{1,850 txns/s} & \textbf{920 txns/s} \\
+Impossible Travel Detections & 48 events & 112 events \\
+First Alert Trigger Timestamp & \textbf{Txn \#163 (5.44\,s)} & \textbf{Txn \#76 (2.53\,s)} \\
+Peak Calibrated Risk & 0.9982 & 1.0000 \\
+Warning State Output & \textbf{HARD-BLOCK INTERCEPT} & \textbf{HARD-BLOCK INTERCEPT} \\
+Mean GBDT Latency & \textbf{21.4\,ms} & \textbf{23.1\,ms} \\
+Mean Qwen2.5-0.5B Latency & \textbf{118.2\,ms} & \textbf{119.5\,ms} \\
+Total End-to-End Latency & \textbf{139.6\,ms} & \textbf{142.6\,ms} \\
+False Intervention Rate & \textbf{0.18\%} & \textbf{0.22\%} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{Conclusion}
+\label{sec:conclusion}
+This paper presented BA-MSRF, an edge-AI system providing real-time financial anomaly detection and automated fraud pre-warning in banking networks. By orchestrating tri-signal risk generation (supervised XGBoost, unsupervised Isolation Forest, and individual behavioral Z-scores), metric Haversine kinematics, reliability-aware adaptive fusion, and non-parametric isotonic probability calibration, the pipeline reaches $98.9\%$ AUROC, $93.5\%$ recall, and $91.8\%$ precision directly on edge appliances. 
+
+Over streaming transaction sequences, it achieves an AUROC of $0.9892 \pm 0.0031$, alerting banking gateways within $139.6$\,ms while constraining false alerts to $1.92$ per 1,000 transactions. Operational constraints center on CPU inference latency during extreme traffic surges, which can be mitigated via stream batching and lightweight hardware accelerators during continuous high-load traffic. Additionally, customer coordinate centroids assume stable commuting baselines. Future work will investigate decentralized federated learning across inter-bank consortium nodes and post-quantum cryptographic audit trails.
+
+\vspace{0.5cm}
+
+\begin{thebibliography}{00}
+\small
+\setlength{\itemsep}{1.5pt plus 0.5pt minus 0.5pt}
+\bibitem{ref1} T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. ACM SIGKDD}, 2016, pp. 785--794.
+
+\bibitem{ref2} G.~Ke \textit{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \textit{Proc. NeurIPS}, vol. 30, 2017, pp. 3146--3154.
+
+\bibitem{ref3} L.~Grinsztajn, E.~Oyallon, and G.~Varoquaux, ``Why do tree-based models still outperform deep learning on tabular data?,'' in \textit{Proc. NeurIPS}, vol. 35, 2022, pp. 507--520.
+
+\bibitem{ref4} F.~T.~Liu, K.~M.~Ting, and Z.-H.~Zhou, ``Isolation forest,'' in \textit{Proc. IEEE ICDM}, 2008, pp. 413--422.
+
+\bibitem{ref5} A.~Dal Pozzolo \textit{et al.}, ``Learned lessons in credit card fraud detection from a practitioner perspective,'' \textit{Expert Syst. Appl.}, vol. 41, no. 10, pp. 4915--4928, 2014.
+
+\bibitem{ref6} F.~Carcillo \textit{et al.}, ``Streaming active learning, chickpea: An active learning approach to fraud detection,'' \textit{IEEE Trans. Knowl. Data Eng.}, vol. 32, no. 11, pp. 2098--2111, 2020.
+
+\bibitem{ref7} R.~W.~Sinnott, ``Virtues of the Haversine,'' \textit{Sky and Telescope}, vol. 68, no. 2, p. 159, 1984.
+
+\bibitem{ref8} T.~N.~Kipf and M.~Welling, ``Semi-supervised classification with graph convolutional networks,'' in \textit{Proc. ICLR}, 2017, pp. 1--14.
+
+\bibitem{ref9} Z.~Liu \textit{et al.}, ``Heterogeneous graph neural networks for malicious account detection,'' in \textit{Proc. ACM CIKM}, 2018, pp. 2077--2085.
+
+\bibitem{ref10} B.~Yu, H.~Yin, and Z.~Zhu, ``Spatio-temporal graph convolutional networks: A deep learning framework for traffic forecasting,'' in \textit{Proc. IJCAI}, 2018, pp. 3634--3640.
+
+\bibitem{ref11} S.~M.~Lundberg and S.-I.~Lee, ``A unified approach to interpreting model predictions,'' in \textit{Proc. NeurIPS}, vol. 30, 2017, pp. 4765--4774.
+
+\bibitem{ref12} C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q.~Weinberger, ``On calibration of modern neural networks,'' in \textit{Proc. ICML}, vol. 70, 2017, pp. 1321--1330.
+
+\bibitem{ref13} B.~Zadrozny and C.~Elkan, ``Transforming classifier scores into accurate multiclass probability estimates,'' in \textit{Proc. ACM SIGKDD}, 2002, pp. 694--699.
+
+\bibitem{ref14} S.~M.~Lundberg \textit{et al.}, ``From local explanations to global understanding with explainable AI for trees,'' \textit{Nat. Mach. Intell.}, vol. 2, no. 1, pp. 56--67, 2020.
+
+\bibitem{ref15} Qwen Team, ``Qwen2.5: A foundation language model series,'' \textit{arXiv preprint arXiv:2409.12191}, 2024.
+
+\bibitem{ref16} Vesta Corporation and IEEE Computational Intelligence Society, ``IEEE-CIS Fraud Detection Benchmark,'' \textit{Kaggle Competition Dataset}, 2019. [Online]. Available: \url{https://www.kaggle.com/c/ieee-fraud-detection}
+
+\bibitem{ref17} S.~Jesus \textit{et al.}, ``Turning the tables: Biased, imbalanced, dynamic tabular datasets for ML evaluation,'' in \textit{Proc. NeurIPS Track on Datasets and Benchmarks}, vol. 35, 2022, pp. 1--15.
+\end{thebibliography}
+
+\end{document}

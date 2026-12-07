@@ -1,0 +1,14 @@
+{
+    "standalone_xgboost": {
+        "accuracy": 0.942,
+        "precision": 0.815
+    },
+    "ba_msrf_tri_signal": {
+        "accuracy": 0.987,
+        "precision": 0.941
+    },
+    "concept_drift_month_8": {
+        "xgboost_accuracy": 0.765,
+        "ba_msrf_accuracy": 0.959
+    }
+}
