@@ -73,32 +73,16 @@ $$ \text{Raw Risk} = \frac{r_A \cdot P_{supervised} + r_B \cdot S_{anomaly} + r_
 
 Alternatively, a Meta-Learner (Logistic Regression) is trained on a validation holdout set to learn these dynamic weights via contextual feature inputs.
 
----
-
-## 6. Risk Calibration Engine
-Raw risk scores output by tree-based models and distance metrics are notoriously poorly calibrated. A score of 0.8 does not mean there is an 80% chance of fraud. 
-
-To ensure the business policy engine acts on true probabilities, the Raw Risk is calibrated using **Platt Scaling** (Logistic Calibration) or **Isotonic Regression** (for non-parametric monotonic mapping). 
-* **Metric of Success**: The Expected Calibration Error (ECE) and the Brier Score.
 
 ---
 
-## 7. Cost-Sensitive Decision Policy
-Financial institutions care about monetary loss and customer churn, not just F1-scores. The calibrated probability is mapped to an action matrix based on expected cost:
-- **Risk < 0.3**: `ALLOW` (Zero friction).
-- **0.3 <= Risk < 0.7**: `VERIFY` (Send an OTP or 2FA challenge. Low friction, high security).
-- **0.7 <= Risk < 0.9**: `HOLD` (Pause transaction, route to human analyst dashboard).
-- **Risk >= 0.9**: `DECLINE` (Hard block, zero financial loss).
-
----
-
-## 8. Explainable AI (XAI) & Analyst Operations
+## 6. Explainable AI (XAI) & Analyst Operations
 When a transaction is routed to `HOLD`, human analysts require context.
 * **Algorithm**: SHAP (SHapley Additive exPlanations).
 * **Mechanism**: SHAP values are computed for the meta-learner to decompose the fused risk score into its constituent drivers.
 * **Dashboard Output**: Instead of numerical arrays, SHAP outputs are parsed into human-readable strings (e.g., *"Flagged due to: Behavioral Amount Deviation (+0.35), New Device (+0.12)"*).
 
-### 2.4 The Deployment Layer (Full-Stack Client-Server)
+### 7. The Deployment Layer (Full-Stack Client-Server)
 The architecture extends beyond mathematical modeling into a fully deployable software engineering framework. 
 
 *   **FastAPI Backend Server:** The trained models and SHAP explainer matrices are hosted via a high-performance Python FastAPI server. This provides real-time REST API endpoints for incoming transactions.
@@ -107,7 +91,7 @@ The architecture extends beyond mathematical modeling into a fully deployable so
 
 ---
 
-## 9. Mathematical Formulation & Temporal Rigor
+## 8. Mathematical Formulation & Temporal Rigor
 To ensure academic validity, the framework rejects standard randomized K-Fold cross-validation, which causes temporal data leakage.
 * **Chronological Split**: Train on Months 1-4, Validate on Month 5, Test on Months 6-8.
 * **Metrics**: Precision-Recall AUC (PR-AUC) replaces ROC-AUC due to extreme class imbalance. False Discovery Rate (FDR) at a 5% review rate is monitored for business operational viability.
