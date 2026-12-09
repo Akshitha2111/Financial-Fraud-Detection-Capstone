@@ -52,16 +52,3 @@ If the panel asks: *"Where is this transaction data coming from? Is it connected
 
 ---
 
-## 3. Expected Q&A
-
-### Q1. "Why did you build a full SaaS platform? Isn't this just a machine learning project?"
-> **Answer:** "A machine learning model is useless if non-technical business managers cannot operationalize it. We built this SaaS dashboard to prove that our Tri-Signal Architecture is deployable. Real-world financial institutions require human-in-the-loop interfaces to monitor fraud traffic. This dashboard bridges the gap between pure mathematics and business utility."
-
-### Q2. "How does that Risk Tolerance Slider actually work?"
-> **Answer:** "It acts as a dynamic threshold. If the AI scores a transaction at 85% risk, but the slider is set to a strict 80% tolerance, the transaction is automatically blocked. However, if a bank manager knows it is Black Friday and transaction volume is weird, they can manually drag the slider to 90% tolerance. The system will immediately 'ALLOW' that 85% transaction without us needing to retrain or rewrite the underlying Python code."
-
-### Q3. "Are these servers running locally or in the cloud?"
-> **Answer:** "Currently, they are running locally in an asynchronous FastAPI container mapped to a local Vite/React development server. However, because we decoupled the backend API from the frontend, this is completely cloud-ready. We can easily containerize this via Docker and deploy it to AWS or Azure for production."
-
-### Q4. "Is there an issue with latency? Won't this slow down credit card swipes?"
-> **Answer:** "No. We specifically chose FastAPI over Flask because FastAPI handles requests asynchronously. The entire process—receiving the API call from the React dashboard, querying the Meta-Learner output, generating the SHAP values, and returning the JSON—takes less than 50 milliseconds. This is well within the standard 200ms latency budget required by payment processors like Visa."
