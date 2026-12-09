@@ -32,19 +32,10 @@ BA-MSRF operates entirely on commodity edge CPUs with a low memory footprint ($\
    - Dynamically balances personal behavioral history against population models based on account maturity $\gamma(N_{\text{hist}}) = 1.0 - \exp(-N_{\text{hist}} / \tau_{\text{profile}})$.
    - Prevents cold-start penalties for newly registered accounts while fully penalizing behavioral drift on mature profiles.
 
-4. **Non-Parametric Isotonic Probability Calibration:**
-   - Maps raw ensemble output logits into empirical fraud likelihoods ($P_{\text{cal}} \in [0, 1]$).
-   - Cuts Expected Calibration Error (ECE) from **$0.0296$ down to $0.0152$** and suppresses false alerts to **$1.92$ per 1,000 transactions**.
-
-5. **On-Device SLM Explainability (Privacy-First):**
+4. **On-Device SLM Explainability (Privacy-First):**
    - Incorporates local **Qwen2.5-0.5B** model inference directly on edge CPUs.
    - Transforms TreeSHAP game-theoretic feature attributions into plain-English, regulatory-compliant forensic audit reports in **$118$\,ms** with zero external cloud API exposure.
 
-6. **Four-Tier Cost-Sensitive Action Policy:**
-   - `ALLOW` ($P_{\text{cal}} < 0.30$) $\to$ Instant frictionless clearance.
-   - `VERIFY (OTP)` ($0.30 \le P_{\text{cal}} < 0.65$) $\to$ Step-up multi-factor challenge.
-   - `HOLD (Review)` ($0.65 \le P_{\text{cal}} < 0.85$) $\to$ Analyst queue with automated audit notes.
-   - `HARD BLOCK` ($P_{\text{cal}} \ge 0.85$) $\to$ Instant payment drop and account freeze.
 
 ---
 
